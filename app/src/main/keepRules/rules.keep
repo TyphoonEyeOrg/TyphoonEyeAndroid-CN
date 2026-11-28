@@ -1,0 +1,21 @@
+# kotlinx.serialization：保留 @Serializable 模型的序列化器（JSON 缓存与接口模型）
+-keepattributes *Annotation*, InnerClasses, Signature, EnclosingMethod
+-keepclassmembers @kotlinx.serialization.Serializable class seamain.org.typhooneyecn.** {
+    *** Companion;
+    kotlinx.serialization.KSerializer serializer(...);
+}
+-keepclasseswithmembers class seamain.org.typhooneyecn.** {
+    kotlinx.serialization.KSerializer serializer(...);
+}
+
+# Retrofit 接口通过动态代理调用
+-keep,allowobfuscation interface seamain.org.typhooneyecn.data.api.** { *; }
+
+# WorkManager 通过类名反射创建 Worker
+-keep class seamain.org.typhooneyecn.live.TyphoonLiveUpdateWorker { <init>(...); }
+
+# eddsa 库引用了 JDK 内部类（Android 上不存在，也不会走到该分支）
+-dontwarn sun.security.x509.X509Key
+
+# WorkManager 内部的 Room 数据库通过反射实例化
+-keep class * extends androidx.room.RoomDatabase { <init>(); }

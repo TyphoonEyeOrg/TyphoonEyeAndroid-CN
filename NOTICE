@@ -1,0 +1,27 @@
+TyphoonEye CN (台风眼 · 中国大陆版)
+Copyright 2024-2026 Seamain and contributors
+
+This product is licensed under the Apache License, Version 2.0.
+See the LICENSE file for the full license text.
+
+This product is derived from TyphoonEye (台风眼)
+https://github.com/TyphoonEyeOrg/TyphoonEyeAndroid
+Copyright 2024-2026 Seamain and contributors, Apache-2.0.
+The data layer (repository, relay throttling, track geometry, camera fitting,
+coordinate transform) and its unit tests are adapted from that project.
+
+This product includes software developed by third parties.
+Notable dependencies include (non-exhaustive):
+
+- AndroidX / Jetpack Compose (Google / AOSP) — Apache-2.0
+- miuix, HyperOS-style Compose components (compose-miuix-ui) — Apache-2.0
+- Kotlin, kotlinx libraries (JetBrains) — Apache-2.0
+- MapLibre Native Android — BSD-2-Clause
+- OkHttp, Retrofit (Square) — Apache-2.0
+- EdDSA-Java — CC0-1.0
+
+Map tiles and weather APIs (Amap / 高德, Juhe / 聚合数据, QWeather / 和风天气)
+are separate services. Their data and branding remain subject to the
+respective providers' terms and are not part of this Apache-2.0 grant.
+"HyperOS" is a trademark of Xiaomi; this project is not affiliated with or
+endorsed by Xiaomi.

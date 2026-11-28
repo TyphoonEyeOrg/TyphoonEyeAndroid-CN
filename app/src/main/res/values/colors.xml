@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ic_launcher_background">#FF0B1F33</color>
+    <!-- HyperOS 浅色页面背景 / 深色页面背景 -->
+    <color name="hyper_background">#FFF7F7F7</color>
+    <color name="hyper_background_dark">#FF000000</color>
+</resources>

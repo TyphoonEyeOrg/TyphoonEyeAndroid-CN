@@ -1,0 +1,35 @@
+## 台风眼（中国大陆版）— local.properties 示例
+# 复制为项目根目录的 local.properties（已被 .gitignore 忽略）。
+# 不配置数据源密钥也可编译运行（演示 / 离线缓存模式）。
+
+# sdk.dir=/path/to/Android/sdk
+
+# ---------- 台风数据（中国大陆服务，可选）----------
+# 聚合数据 https://www.juhe.cn/ （台风列表与路径，主数据源）
+# JUHE_KEY=
+# 和风天气 https://console.qweather.com/ （备用路径 + 官方台风预警信号）
+# QWEATHER_HOST=https://devapi.qweather.com/
+# QWEATHER_API_KEY=
+# 或使用 EdDSA JWT：
+# QWEATHER_KID=
+# QWEATHER_PROJECT_ID=
+# QWEATHER_PRIVATE_KEY=-----BEGIN PRIVATE KEY-----\n...\n-----END PRIVATE KEY-----
+
+# ---------- 地图（高德栅格瓦片）----------
+# AMAP_KEY=
+# 底图审图号（以高德当年公布为准），留空不显示
+# MAP_REVIEW_NO=
+
+# ---------- 上架国内应用商店前请填写 ----------
+# APP 备案号，例如 粤ICP备2026000000号-1A
+# ICP_FILING_NO=
+# 隐私政策中的个人信息处理者与联系方式
+# DEVELOPER_NAME=
+# CONTACT_EMAIL=
+# PRIVACY_POLICY_DATE=2026年11月7日
+
+# ---------- Release 签名 ----------
+# RELEASE_STORE_FILE=release.keystore
+# RELEASE_STORE_PASSWORD=
+# RELEASE_KEY_ALIAS=
+# RELEASE_KEY_PASSWORD=

@@ -1,0 +1,7 @@
+<resources>
+    <string name="app_name">台风眼</string>
+    <string name="live_channel_name">台风实时状态</string>
+    <string name="live_channel_desc">常驻显示当前最强台风的强度、风速与位置</string>
+    <string name="alert_channel_name">台风预警</string>
+    <string name="alert_channel_desc">官方台风预警信号与强台风提醒</string>
+</resources>
