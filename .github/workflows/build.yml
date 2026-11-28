@@ -22,8 +22,8 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      # AGP downloads the compile SDK on demand once licenses are accepted.
-      - uses: android-actions/setup-android@v3
+      # ubuntu-latest ships the Android SDK with licenses accepted;
+      # AGP downloads the compile SDK (API 37) on demand.
 
       - uses: gradle/actions/setup-gradle@v4
 
