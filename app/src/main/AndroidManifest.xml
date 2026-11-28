@@ -38,6 +38,21 @@
         android:enableOnBackInvokedCallback="true"
         android:theme="@style/Theme.TyphoonEyeCN"
         tools:targetApi="33">
+        <!--
+            WorkManager 默认通过 InitializationProvider 在进程启动时初始化。
+            移除后，仅在用户同意当前版本隐私政策后由应用手动 WorkManager.initialize。
+        -->
+        <provider
+            android:name="androidx.startup.InitializationProvider"
+            android:authorities="${applicationId}.androidx-startup"
+            android:exported="false"
+            tools:node="merge">
+            <meta-data
+                android:name="androidx.work.WorkManagerInitializer"
+                android:value="androidx.startup"
+                tools:node="remove" />
+        </provider>
+
         <activity
             android:name=".MainActivity"
             android:exported="true"

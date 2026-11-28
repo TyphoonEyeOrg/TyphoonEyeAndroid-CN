@@ -23,6 +23,14 @@ fun config(name: String, default: String = "", vararg aliases: String): String =
             ?: System.getenv(key)?.takeIf(String::isNotBlank)
     }.firstOrNull() ?: default
 
+/** debug 构建仍使用该占位，方便本地预览；release 构建见到它会失败。 */
+val developerNamePlaceholder = "台风眼开发者"
+
+val developerName = config("DEVELOPER_NAME", developerNamePlaceholder)
+val contactEmail = config("CONTACT_EMAIL")
+val icpFilingNo = config("ICP_FILING_NO")
+val mapReviewNo = config("MAP_REVIEW_NO")
+
 fun String.asBuildConfigLiteral(): String =
     "\"" + replace("\\", "\\\\")
         .replace("\"", "\\\"")
@@ -62,18 +70,18 @@ android {
 
         // ---- 地图：高德栅格瓦片（GCJ-02），可选 Web 服务 Key ----
         buildConfigField("String", "AMAP_KEY", config("AMAP_KEY").asBuildConfigLiteral())
-        // 底图审图号，例如「GS(2025)xxxx号」。以地图服务商当年公布的为准，留空则不显示。
-        buildConfigField("String", "MAP_REVIEW_NO", config("MAP_REVIEW_NO").asBuildConfigLiteral())
+        // 底图审图号，例如「GS(2025)xxxx号」。debug 可留空；release 必须填写。
+        buildConfigField("String", "MAP_REVIEW_NO", mapReviewNo.asBuildConfigLiteral())
 
-        // ---- 合规信息（上架国内应用商店前请填写）----
-        // APP 备案号，例如「粤ICP备2026000000号-1A」。留空则「关于」页不显示。
-        buildConfigField("String", "ICP_FILING_NO", config("ICP_FILING_NO").asBuildConfigLiteral())
+        // ---- 合规信息（上架国内应用商店前请填写；release 构建会强制检查）----
+        // APP 备案号，例如「粤ICP备2026000000号-1A」。debug 留空则「关于」页不显示。
+        buildConfigField("String", "ICP_FILING_NO", icpFilingNo.asBuildConfigLiteral())
         // 个人信息处理者（开发者）名称与联系方式，写入隐私政策。
-        buildConfigField("String", "DEVELOPER_NAME", config("DEVELOPER_NAME", "台风眼开发者").asBuildConfigLiteral())
-        buildConfigField("String", "CONTACT_EMAIL", config("CONTACT_EMAIL").asBuildConfigLiteral())
+        buildConfigField("String", "DEVELOPER_NAME", developerName.asBuildConfigLiteral())
+        buildConfigField("String", "CONTACT_EMAIL", contactEmail.asBuildConfigLiteral())
         // 隐私政策版本：修改政策内容后递增，已同意旧版本的用户会被要求重新确认。
-        buildConfigField("int", "PRIVACY_POLICY_VERSION", "1")
-        buildConfigField("String", "PRIVACY_POLICY_DATE", config("PRIVACY_POLICY_DATE", "2026年11月7日").asBuildConfigLiteral())
+        buildConfigField("int", "PRIVACY_POLICY_VERSION", "2")
+        buildConfigField("String", "PRIVACY_POLICY_DATE", config("PRIVACY_POLICY_DATE", "2026年11月28日").asBuildConfigLiteral())
     }
 
     signingConfigs {
@@ -162,4 +170,28 @@ dependencies {
     androidTestImplementation(libs.androidx.junit)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
     debugImplementation(libs.androidx.compose.ui.tooling)
+}
+
+val configuredDeveloperName = developerName
+val configuredContactEmail = contactEmail
+val configuredIcpFilingNo = icpFilingNo
+val configuredMapReviewNo = mapReviewNo
+val configuredDeveloperPlaceholder = developerNamePlaceholder
+
+tasks.register<CheckReleaseStoreListingTask>("checkReleaseStoreListing") {
+    group = "verification"
+    description = "Release 构建前确认开发者名称、联系邮箱、备案号和地图审图号已配置。"
+    // 闭包里同名属性会遮蔽上面的变量，所以这里用另外的名字传入。
+    developerName.set(configuredDeveloperName)
+    contactEmail.set(configuredContactEmail)
+    icpFilingNo.set(configuredIcpFilingNo)
+    mapReviewNo.set(configuredMapReviewNo)
+    developerNamePlaceholder.set(configuredDeveloperPlaceholder)
+}
+
+// 只挂到名字里带 Release 的任务上。assembleDebug / testDebugUnitTest 不受影响。
+tasks.configureEach {
+    if (name != "checkReleaseStoreListing" && name.contains("Release")) {
+        dependsOn("checkReleaseStoreListing")
+    }
 }

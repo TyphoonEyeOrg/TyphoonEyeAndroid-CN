@@ -61,6 +61,7 @@ import seamain.org.typhooneyecn.ui.util.currentIntensity
 import seamain.org.typhooneyecn.ui.util.displayIntensity
 import seamain.org.typhooneyecn.ui.util.displayLabel
 import seamain.org.typhooneyecn.ui.util.displayName
+import seamain.org.typhooneyecn.ui.util.coordinateLabel
 import seamain.org.typhooneyecn.ui.util.formatCoordinate
 import seamain.org.typhooneyecn.ui.util.formatObservationTime
 import seamain.org.typhooneyecn.ui.util.intensity
@@ -294,7 +295,11 @@ private fun androidx.compose.foundation.lazy.LazyListScope.overview(typhoon: Typ
                     "距您",
                     typhoon.distanceKmFrom(userLocation)?.let { "${it.roundKm()} 公里" } ?: "未开启",
                     Modifier.weight(1f),
-                    supporting = if (userLocation == null) "开启「所在地预警」后显示" else userLocation.label.ifBlank { null }
+                    supporting = if (userLocation == null) {
+                        "开启「所在地预警」后显示"
+                    } else {
+                        userLocation.coordinateLabel()
+                    }
                 )
             }
         }

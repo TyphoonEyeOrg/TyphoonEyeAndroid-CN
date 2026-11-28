@@ -21,6 +21,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
+import seamain.org.typhooneyecn.live.AppWork
 import seamain.org.typhooneyecn.live.TyphoonAlertNotifier
 import seamain.org.typhooneyecn.live.TyphoonLiveNotifier
 import seamain.org.typhooneyecn.ui.TyphoonApp
@@ -69,7 +70,12 @@ class MainActivity : ComponentActivity() {
                         current.privacyConsentVersion < BuildConfig.PRIVACY_POLICY_VERSION -> PrivacyConsentScreen(
                             isUpdate = current.privacyConsentVersion > 0,
                             onAgree = {
-                                scope.launch { container.preferences.acceptPrivacy(BuildConfig.PRIVACY_POLICY_VERSION) }
+                                scope.launch {
+                                    // 先初始化，再写入同意版本。写入会切换到主界面，
+                                    // 届时才可能调度后台任务。
+                                    AppWork.get(this@MainActivity).onConsentGranted()
+                                    container.preferences.acceptPrivacy(BuildConfig.PRIVACY_POLICY_VERSION)
+                                }
                             },
                             onExit = { finishAndRemoveTask() }
                         )

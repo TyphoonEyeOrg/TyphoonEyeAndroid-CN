@@ -59,7 +59,8 @@
 - 首次启动先展示《用户协议》《隐私政策》，**同意前不联网、不调度后台任务、不申请任何权限**。
 - 内置《隐私政策》《用户协议》《个人信息收集清单》《第三方信息共享清单》。
 - 通知、位置默认关闭；申请权限前说明用途；拒绝后 **48 小时内不再弹系统授权框**。
-- 位置发送前四舍五入到约 1 公里；不收集设备标识符；无广告、统计 SDK；关闭云备份。
+- 位置发送前四舍五入到约 1 公里；不进行逆地理编码；不收集设备标识符；无广告、统计 SDK；关闭云备份。
+- 同意当前版本隐私政策之后才初始化 WorkManager。release 构建会检查开发者名称、联系邮箱、备案号和地图审图号。
 - 设置中可「撤回隐私政策同意」；「关于」页显示 APP 备案号。
 
 详见 [PRIVACY.md](PRIVACY.md)。上架国内应用商店前，请核对 [`LegalDocuments.kt`](app/src/main/java/seamain/org/typhooneyecn/ui/legal/LegalDocuments.kt) 中的主体信息，并填写开发者名称、联系邮箱、APP 备案号与地图审图号。
@@ -81,7 +82,7 @@ cp local.properties.example local.properties   # 按需填写，见下表
 | `JUHE_KEY` | 聚合数据：台风列表与路径（主数据源） |
 | `QWEATHER_API_KEY` 或 `QWEATHER_KID` + `QWEATHER_PROJECT_ID` + `QWEATHER_PRIVATE_KEY` | 和风天气：备用路径与官方台风预警 |
 | `AMAP_KEY`、`MAP_REVIEW_NO` | 高德瓦片 Key 与审图号 |
-| `ICP_FILING_NO`、`DEVELOPER_NAME`、`CONTACT_EMAIL` | 备案号与隐私政策中的主体信息 |
+| `ICP_FILING_NO`、`DEVELOPER_NAME`、`CONTACT_EMAIL`、`MAP_REVIEW_NO` | 备案号、主体信息与地图审图号。release 构建时必填，且 `DEVELOPER_NAME` 不能是默认的「台风眼开发者」 |
 | `RELEASE_STORE_FILE` 等 | Release 签名 |
 
 不配置任何密钥也能运行，可在首页或「设置 → 加载演示数据」预览完整界面。**不要提交 `local.properties`、密钥库或真实 API Key。**

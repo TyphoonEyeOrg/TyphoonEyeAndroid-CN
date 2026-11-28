@@ -80,8 +80,21 @@ class TyphoonLiveUpdateWorker(
         const val BACKOFF_MINUTES = 15L
         const val UNIQUE_WORK = "typhoon_live_update"
 
-        /** Idempotent: KEEP leaves an existing schedule untouched. */
+        /**
+         * Idempotent: KEEP leaves an existing schedule untouched.
+         * Throws if the user has not accepted the current privacy policy — that path
+         * must not call [WorkManager.getInstance].
+         */
         fun schedule(context: Context) {
+            AppWork.get(context).schedule()
+        }
+
+        /** Cancels the periodic refresh. No-op when WorkManager was never initialized. */
+        fun cancel(context: Context) {
+            AppWork.get(context).cancelScheduledWork()
+        }
+
+        internal fun enqueueNow(context: Context) {
             val request = PeriodicWorkRequestBuilder<TyphoonLiveUpdateWorker>(PERIOD_MINUTES, TimeUnit.MINUTES)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .setBackoffCriteria(BackoffPolicy.EXPONENTIAL, BACKOFF_MINUTES, TimeUnit.MINUTES)
@@ -90,7 +103,7 @@ class TyphoonLiveUpdateWorker(
                 .enqueueUniquePeriodicWork(UNIQUE_WORK, ExistingPeriodicWorkPolicy.KEEP, request)
         }
 
-        fun cancel(context: Context) {
+        internal fun cancelNow(context: Context) {
             WorkManager.getInstance(context.applicationContext).cancelUniqueWork(UNIQUE_WORK)
         }
     }

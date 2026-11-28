@@ -59,6 +59,7 @@ import seamain.org.typhooneyecn.ui.DataMode
 import seamain.org.typhooneyecn.ui.TyphoonUiState
 import seamain.org.typhooneyecn.ui.components.TyphoonTrackMap
 import seamain.org.typhooneyecn.ui.theme.TrackForecastColor
+import seamain.org.typhooneyecn.ui.util.coordinateLabel
 import seamain.org.typhooneyecn.ui.util.currentIntensity
 import seamain.org.typhooneyecn.ui.util.displayName
 import seamain.org.typhooneyecn.ui.util.formatDataUpdatedAt
@@ -446,7 +447,7 @@ private fun StormPage(
             TileRow {
                 DistanceTile(
                     distanceKm = typhoon.distanceKmFrom(userLocation)?.roundKm(),
-                    place = userLocation?.label,
+                    place = userLocation?.coordinateLabel(),
                     onEnable = onEnableLocation
                 )
                 LifetimeTile(

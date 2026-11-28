@@ -169,6 +169,13 @@ fun formatCoordinate(lat: Double, lng: Double): String {
     return String.format(Locale.ROOT, "%s%.1f°，%s%.1f°", latDir, abs(lat), lngDir, abs(lng))
 }
 
+/** 本机位置的展示文本。不解析地名，约 1 公里精度，与发送给和风天气的精度一致。 */
+fun UserLocation.coordinateLabel(): String {
+    val latDir = if (latitude >= 0) "北纬" else "南纬"
+    val lngDir = if (longitude >= 0) "东经" else "西经"
+    return String.format(Locale.ROOT, "%s%.2f°，%s%.2f°", latDir, abs(latitude), lngDir, abs(longitude))
+}
+
 /** 分享文本：纯文本，便于粘贴到微信等。 */
 fun Typhoon.shareText(userLocation: UserLocation? = null): String {
     val last = points.lastOrNull()

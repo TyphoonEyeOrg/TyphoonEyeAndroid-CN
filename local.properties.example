@@ -17,16 +17,20 @@
 
 # ---------- 地图（高德栅格瓦片）----------
 # AMAP_KEY=
-# 底图审图号（以高德当年公布为准），留空不显示
+# 底图审图号（以高德当年公布为准）。debug 可留空；release 构建必须填写
 # MAP_REVIEW_NO=
 
 # ---------- 上架国内应用商店前请填写 ----------
+# release 构建（assembleRelease / bundleRelease）会检查下面四项：
+# DEVELOPER_NAME、CONTACT_EMAIL、ICP_FILING_NO、MAP_REVIEW_NO。
+# 任一项为空，或 DEVELOPER_NAME 仍是「台风眼开发者」，构建直接失败。
+# debug 构建不检查。不要把真实值提交进仓库。
 # APP 备案号，例如 粤ICP备2026000000号-1A
 # ICP_FILING_NO=
-# 隐私政策中的个人信息处理者与联系方式
+# 隐私政策中的个人信息处理者与联系方式（不要使用「台风眼开发者」）
 # DEVELOPER_NAME=
 # CONTACT_EMAIL=
-# PRIVACY_POLICY_DATE=2026年11月7日
+# PRIVACY_POLICY_DATE=2026年11月28日
 
 # ---------- Release 签名 ----------
 # RELEASE_STORE_FILE=release.keystore
