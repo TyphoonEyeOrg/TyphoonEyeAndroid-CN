@@ -4,7 +4,6 @@ import android.content.Context
 import kotlinx.serialization.json.Json
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
-import okhttp3.logging.HttpLoggingInterceptor
 import retrofit2.Retrofit
 import retrofit2.converter.kotlinx.serialization.asConverterFactory
 import seamain.org.typhooneyecn.data.api.JuheTyphoonApi
@@ -13,6 +12,8 @@ import seamain.org.typhooneyecn.data.api.QWeatherTyphoonApi
 import seamain.org.typhooneyecn.data.api.QWeatherWarningApi
 import seamain.org.typhooneyecn.data.local.TyphoonLocalDataSource
 import seamain.org.typhooneyecn.data.location.LocationProvider
+import seamain.org.typhooneyecn.data.logging.debugHttpLoggingLevel
+import seamain.org.typhooneyecn.data.logging.redactingHttpLoggingInterceptor
 import seamain.org.typhooneyecn.data.preferences.UserPreferencesRepository
 import seamain.org.typhooneyecn.data.repository.DefaultTyphoonRepository
 import seamain.org.typhooneyecn.data.repository.DefaultWarningRepository
@@ -67,10 +68,10 @@ class AppContainer(context: Context) {
     val hasOfficialWarnings: Boolean
         get() = qWeatherAuth.hasCredentials
 
+    // DEBUG 仍是 BASIC（请求行和响应行）。key / token 等查询参数，以及 Authorization、
+    // X-QW-Api-Key 这类头，在写入 logcat 前打码。release 保持 NONE。
     private val logging by lazy {
-        HttpLoggingInterceptor().apply {
-            level = if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
-        }
+        redactingHttpLoggingInterceptor(level = debugHttpLoggingLevel(BuildConfig.DEBUG))
     }
 
     private fun baseClient(): OkHttpClient.Builder = OkHttpClient.Builder()
