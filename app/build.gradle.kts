@@ -80,6 +80,7 @@ android {
         buildConfigField("String", "DEVELOPER_NAME", developerName.asBuildConfigLiteral())
         buildConfigField("String", "CONTACT_EMAIL", contactEmail.asBuildConfigLiteral())
         // 隐私政策版本：修改政策内容后递增，已同意旧版本的用户会被要求重新确认。
+        // 保持 2（2026年11月28日）：该版本已在 main 上递增，这里只补权限说明，不再加一版。
         buildConfigField("int", "PRIVACY_POLICY_VERSION", "2")
         buildConfigField("String", "PRIVACY_POLICY_DATE", config("PRIVACY_POLICY_DATE", "2026年11月28日").asBuildConfigLiteral())
     }
@@ -194,4 +195,12 @@ tasks.configureEach {
     if (name != "checkReleaseStoreListing" && name.contains("Release")) {
         dependsOn("checkReleaseStoreListing")
     }
+}
+
+// 权限说明单测读 debug 打进包里的 manifest。不依赖名字里带 Release 的任务，
+// 否则会带上 checkReleaseStoreListing，而该项在未填写上架信息时会失败。
+tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
+    if (name != "testDebugUnitTest") return@configureEach
+    dependsOn("processDebugManifestForPackage")
+    systemProperty("typhoon.rootDir", rootProject.projectDir.absolutePath)
 }

@@ -18,6 +18,24 @@
         android:name="android.permission.REQUEST_INSTALL_PACKAGES"
         tools:node="remove" />
 
+    <!--
+      依赖库合并进来、但本应用用不到的权限，从最终安装包中去掉。
+      ACCESS_WIFI_STATE：MapLibre 13.7.1 声明了它，瓦片请求走 OkHttp（INTERNET），
+      连通性判断走 ConnectivityManager（ACCESS_NETWORK_STATE），不读取 Wi-Fi 信息。
+      WAKE_LOCK / FOREGROUND_SERVICE：WorkManager 2.10.5 仅在前台任务，以及 API 23 以下的
+      闹钟调度里使用。本应用 minSdk 29，后台刷新是普通周期任务，不调用 setForeground / setExpedited。
+      开机恢复周期任务仍需要 RECEIVE_BOOT_COMPLETED，故保留。
+    -->
+    <uses-permission
+        android:name="android.permission.ACCESS_WIFI_STATE"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.WAKE_LOCK"
+        tools:node="remove" />
+    <uses-permission
+        android:name="android.permission.FOREGROUND_SERVICE"
+        tools:node="remove" />
+
     <queries>
         <!-- 「检查更新」跳转应用商店 -->
         <intent>
