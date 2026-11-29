@@ -462,7 +462,7 @@ fun RowScope.DistanceTile(distanceKm: Int?, place: String?, onEnable: () -> Unit
                 fontSize = 12.sp,
                 color = OnSkySecondary
             )
-            if (!place.isNullOrBlank()) Text(place, fontSize = 11.sp, color = OnSkyTertiary, maxLines = 1)
+            if (!place.isNullOrBlank()) Text(place, fontSize = 11.sp, color = OnSkyTertiary, maxLines = 2)
         }
     }
 }

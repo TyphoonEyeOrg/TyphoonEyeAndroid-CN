@@ -19,6 +19,7 @@ import seamain.org.typhooneyecn.ui.components.HyperCard
 import seamain.org.typhooneyecn.ui.components.HyperPage
 import seamain.org.typhooneyecn.ui.components.SectionTitle
 import seamain.org.typhooneyecn.ui.legal.LegalDocument
+import seamain.org.typhooneyecn.ui.util.coordinateLabel
 import top.yukonga.miuix.kmp.basic.BasicComponent
 import top.yukonga.miuix.kmp.basic.BasicComponentDefaults
 import top.yukonga.miuix.kmp.basic.ButtonDefaults
@@ -99,8 +100,9 @@ fun SettingsPage(
                     title = "所在地预警",
                     summary = when {
                         settings.locationAlertsEnabled && !locationGranted -> "位置权限未授予，功能暂不可用"
-                        settings.locationAlertsEnabled -> settings.cachedUserLocation?.label?.takeIf { it.isNotBlank() }
-                            ?.let { "当前位置：$it" } ?: "已开启，按您的位置查询预警并显示距离"
+                        settings.locationAlertsEnabled -> settings.cachedUserLocation
+                            ?.let { "当前位置：${it.coordinateLabel()}" }
+                            ?: "已开启，按您的位置查询预警并显示距离"
                         else -> "使用位置计算与台风的距离、查询所在地预警。默认关闭"
                     },
                     checked = settings.locationAlertsEnabled,

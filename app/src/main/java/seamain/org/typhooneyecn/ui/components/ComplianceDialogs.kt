@@ -143,9 +143,10 @@ private fun consentText(isUpdate: Boolean, onOpen: (LegalDocument) -> Unit): Ann
         append("，主要内容如下：")
     }
     append("\n\n1. 查看台风信息无需注册登录，我们不收集设备标识符、应用列表等信息，也不含广告与统计 SDK。")
-    append("\n2. 仅当您主动开启「所在地预警」时，才会申请位置权限，用于计算与台风的距离、查询所在地预警。")
+    append("\n2. 仅当您主动开启「所在地预警」时，才会申请位置权限，用于计算与台风的距离、查询所在地预警。位置不会被用来解析地名。")
     append("\n3. 仅当您开启台风提醒时，才会申请通知权限。")
-    append("\n4. 为获取台风与地图数据，应用会访问聚合数据、和风天气、高德地图等服务，详见")
+    append("\n4. 首页动态天空会读取重力或加速度传感器让雨丝随手机倾斜，数据仅在内存中使用，不保存、不上传。")
+    append("\n5. 为获取台风与地图数据，应用会访问聚合数据、和风天气、高德地图等服务，详见")
     link(LegalDocument.ThirdPartySharing)
     append("与")
     link(LegalDocument.CollectedInfo)

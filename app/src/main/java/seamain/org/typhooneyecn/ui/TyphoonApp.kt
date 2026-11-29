@@ -63,6 +63,7 @@ import seamain.org.typhooneyecn.ui.screens.MapScreen
 import seamain.org.typhooneyecn.ui.screens.SettingsPage
 import seamain.org.typhooneyecn.ui.theme.HyperEasing
 import seamain.org.typhooneyecn.ui.theme.LocalImmersiveSystemBars
+import seamain.org.typhooneyecn.ui.util.coordinateLabel
 import seamain.org.typhooneyecn.ui.util.displayName
 import seamain.org.typhooneyecn.ui.util.shareText
 import top.yukonga.miuix.kmp.basic.InfiniteProgressIndicator
@@ -310,7 +311,7 @@ fun TyphoonApp(
                     state = alerts,
                     hasOfficialSource = viewModel.hasOfficialWarnings,
                     locationAlertsEnabled = settings.locationAlertsEnabled && locationGranted,
-                    locationLabel = userLocation?.label,
+                    locationLabel = userLocation?.coordinateLabel(),
                     onBack = { navController.popBackStack() },
                     onRefresh = viewModel::refreshAlertsNow,
                     onEnableLocationAlerts = { requestLocation { viewModel.setLocationAlertsEnabled(true) } },

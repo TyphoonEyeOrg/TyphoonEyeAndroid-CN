@@ -28,6 +28,7 @@ import seamain.org.typhooneyecn.domain.model.Typhoon
 import seamain.org.typhooneyecn.domain.model.TyphoonFeed
 import seamain.org.typhooneyecn.domain.model.UserLocation
 import seamain.org.typhooneyecn.domain.util.typhoonIdsMatch
+import seamain.org.typhooneyecn.live.AppWork
 import seamain.org.typhooneyecn.live.TyphoonLiveUpdateWorker
 import seamain.org.typhooneyecn.ui.util.isActive
 
@@ -200,7 +201,7 @@ class TyphoonViewModel(
      * The caller then closes the app; the next launch shows the consent dialog again.
      */
     suspend fun withdrawConsent() {
-        TyphoonLiveUpdateWorker.cancel(getApplication())
+        AppWork.get(getApplication()).onConsentWithdrawn()
         liveNotifier.cancel()
         alertNotifier.cancelAllTracked()
         container.localDataSource.clear()

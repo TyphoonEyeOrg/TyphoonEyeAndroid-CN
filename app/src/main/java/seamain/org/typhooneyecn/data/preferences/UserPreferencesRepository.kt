@@ -118,7 +118,8 @@ class UserPreferencesRepository(private val context: Context) {
             prefs[Keys.CACHED_LAT] = location.latitude
             prefs[Keys.CACHED_LNG] = location.longitude
             prefs[Keys.CACHED_LOC_AT] = location.updatedAtEpochMs
-            prefs[Keys.CACHED_LOC_LABEL] = location.label
+            // Drop a place name cached by older versions that called Geocoder.
+            prefs.remove(Keys.CACHED_LOC_LABEL)
         }
     }
 
@@ -135,8 +136,7 @@ class UserPreferencesRepository(private val context: Context) {
         return UserLocation(
             latitude = lat,
             longitude = lng,
-            updatedAtEpochMs = this[Keys.CACHED_LOC_AT] ?: 0L,
-            label = this[Keys.CACHED_LOC_LABEL].orEmpty()
+            updatedAtEpochMs = this[Keys.CACHED_LOC_AT] ?: 0L
         ).takeIf { it.isValid }
     }
 
@@ -151,6 +151,7 @@ class UserPreferencesRepository(private val context: Context) {
         val CACHED_LAT = doublePreferencesKey("cached_user_lat")
         val CACHED_LNG = doublePreferencesKey("cached_user_lng")
         val CACHED_LOC_AT = longPreferencesKey("cached_user_loc_at")
+        /** Legacy Geocoder place name. Removed on the next location write; never read. */
         val CACHED_LOC_LABEL = stringPreferencesKey("cached_user_loc_label")
         val LOCATION_DENIED_AT = longPreferencesKey("location_denied_at")
         val NOTIFICATION_DENIED_AT = longPreferencesKey("notification_denied_at")
