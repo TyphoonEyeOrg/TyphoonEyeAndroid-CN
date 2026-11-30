@@ -44,3 +44,7 @@ jobs:
         with:
           name: TyphoonEyeCN-debug-apk
           path: app/build/outputs/apk/debug/*.apk
+
+      # 不提供上架信息或 release 密钥。断言打包任务失败，且不生成 release 产物。
+      - name: Release packaging fails without listing or signing
+        run: bash scripts/assert-release-packaging-guards.sh

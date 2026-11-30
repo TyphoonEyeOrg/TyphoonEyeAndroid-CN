@@ -82,8 +82,8 @@ cp local.properties.example local.properties   # 按需填写，见下表
 | `JUHE_KEY` | 聚合数据：台风列表与路径（主数据源） |
 | `QWEATHER_API_KEY` 或 `QWEATHER_KID` + `QWEATHER_PROJECT_ID` + `QWEATHER_PRIVATE_KEY` | 和风天气：备用路径与官方台风预警 |
 | `AMAP_KEY`、`MAP_REVIEW_NO` | 高德瓦片 Key 与审图号 |
-| `ICP_FILING_NO`、`DEVELOPER_NAME`、`CONTACT_EMAIL`、`MAP_REVIEW_NO` | 备案号、主体信息与地图审图号。release 构建时必填，且 `DEVELOPER_NAME` 不能是默认的「台风眼开发者」 |
-| `RELEASE_STORE_FILE` 等 | Release 签名 |
+| `ICP_FILING_NO`、`DEVELOPER_NAME`、`CONTACT_EMAIL`、`MAP_REVIEW_NO` | 备案号、主体信息与地图审图号。release 打包时必填，且 `DEVELOPER_NAME` 不能是默认的「台风眼开发者」 |
+| `RELEASE_STORE_FILE`、`RELEASE_STORE_PASSWORD`、`RELEASE_KEY_ALIAS`、`RELEASE_KEY_PASSWORD` | Release 签名。写在 `local.properties` 或 CI secrets，不要提交，也不要提交密钥库。未设置 `RELEASE_STORE_FILE` 时使用项目根目录的 `release.keystore`。密钥库不存在，或口令、别名任一为空时，`assembleRelease` / `bundleRelease` 等 release 打包任务失败，不会改用 debug 签名 |
 
 不配置任何密钥也能运行，可在首页或「设置 → 加载演示数据」预览完整界面。**不要提交 `local.properties`、密钥库或真实 API Key。**
 

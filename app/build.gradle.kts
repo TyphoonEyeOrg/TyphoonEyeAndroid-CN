@@ -31,6 +31,16 @@ val contactEmail = config("CONTACT_EMAIL")
 val icpFilingNo = config("ICP_FILING_NO")
 val mapReviewNo = config("MAP_REVIEW_NO")
 
+val releaseStoreFileProperty = config("RELEASE_STORE_FILE")
+val releaseStorePassword = config("RELEASE_STORE_PASSWORD")
+val releaseKeyAlias = config("RELEASE_KEY_ALIAS")
+val releaseKeyPassword = config("RELEASE_KEY_PASSWORD")
+val releaseStoreFile = if (releaseStoreFileProperty.isNotBlank()) {
+    rootProject.file(releaseStoreFileProperty)
+} else {
+    rootProject.file("release.keystore")
+}
+
 fun String.asBuildConfigLiteral(): String =
     "\"" + replace("\\", "\\\\")
         .replace("\"", "\\\"")
@@ -87,22 +97,34 @@ android {
 
     signingConfigs {
         create("release") {
-            val storePath = config("RELEASE_STORE_FILE")
-            val keystore = if (storePath.isNotBlank()) rootProject.file(storePath) else rootProject.file("release.keystore")
-            if (keystore.exists()) {
-                storeFile = keystore
-                storePassword = config("RELEASE_STORE_PASSWORD")
-                keyAlias = config("RELEASE_KEY_ALIAS")
-                keyPassword = config("RELEASE_KEY_PASSWORD")
-            } else {
-                initWith(getByName("debug"))
+            // 缺密钥库或口令时不要 initWith(debug)。debug 签名的 release 包不能上架，
+            // 也无法给同一个包名续更新。缺项由 checkReleaseSigning 在打包任务执行时失败，
+            // 配置阶段不抛错，debug 构建不受影响。
+            if (releaseStoreFile.isFile &&
+                releaseStorePassword.isNotBlank() &&
+                releaseKeyAlias.isNotBlank() &&
+                releaseKeyPassword.isNotBlank()
+            ) {
+                storeFile = releaseStoreFile
+                storePassword = releaseStorePassword
+                keyAlias = releaseKeyAlias
+                keyPassword = releaseKeyPassword
             }
         }
     }
 
     buildTypes {
         release {
-            signingConfig = signingConfigs.getByName("release")
+            // 只有四项都齐时才挂上 release 签名。缺项时不要指向 debug，也不要留下
+            // 空的 SigningConfig，否则 signingReport 会在读取 storeFile 时直接崩掉。
+            // 缺项仍然由 checkReleaseSigning 在打包任务执行时失败。
+            if (releaseStoreFile.isFile &&
+                releaseStorePassword.isNotBlank() &&
+                releaseKeyAlias.isNotBlank() &&
+                releaseKeyPassword.isNotBlank()
+            ) {
+                signingConfig = signingConfigs.getByName("release")
+            }
             optimization {
                 // 全量优化。模板里的 packageScope（仅 androidx / kotlin）会让 R8 把部分 kotlin 类
                 // 重打包到不可访问的包里，release 包启动即崩溃（IllegalAccessError）。
@@ -181,7 +203,7 @@ val configuredDeveloperPlaceholder = developerNamePlaceholder
 
 tasks.register<CheckReleaseStoreListingTask>("checkReleaseStoreListing") {
     group = "verification"
-    description = "Release 构建前确认开发者名称、联系邮箱、备案号和地图审图号已配置。"
+    description = "Release 打包前确认开发者名称、联系邮箱、备案号和地图审图号已配置。"
     // 闭包里同名属性会遮蔽上面的变量，所以这里用另外的名字传入。
     developerName.set(configuredDeveloperName)
     contactEmail.set(configuredContactEmail)
@@ -190,15 +212,40 @@ tasks.register<CheckReleaseStoreListingTask>("checkReleaseStoreListing") {
     developerNamePlaceholder.set(configuredDeveloperPlaceholder)
 }
 
-// 只挂到名字里带 Release 的任务上。assembleDebug / testDebugUnitTest 不受影响。
+tasks.register<CheckReleaseSigningTask>("checkReleaseSigning") {
+    group = "verification"
+    description = "Release 打包前确认密钥库、库口令、密钥别名和密钥口令已配置。"
+    storeFilePath.set(releaseStoreFile.absolutePath)
+    storeFileFromProperty.set(releaseStoreFileProperty.isNotBlank())
+    configuredStoreFile.set(releaseStoreFileProperty)
+    storePasswordConfigured.set(releaseStorePassword.isNotBlank())
+    keyAliasConfigured.set(releaseKeyAlias.isNotBlank())
+    keyPasswordConfigured.set(releaseKeyPassword.isNotBlank())
+}
+
+// 只挂在会产出可安装或可上架 release 产物的任务上。
+// 不要用 name.contains("Release")：lintRelease、testReleaseUnitTest、
+// processReleaseManifestForPackage 等也会匹配，未填上架信息时会被一并标红。
+val releasePackagingTaskNames = setOf(
+    "assembleRelease",
+    "bundleRelease",
+    "installRelease",
+    "packageRelease",
+    "packageReleaseBundle",
+    "packageReleaseUniversalApk",
+    "signReleaseBundle",
+    "makeApkFromBundleForRelease",
+    // 只有已经挂上 signingConfig 时 AGP 才会注册它。缺项时这个任务不存在。
+    "validateSigningRelease",
+)
+
 tasks.configureEach {
-    if (name != "checkReleaseStoreListing" && name.contains("Release")) {
-        dependsOn("checkReleaseStoreListing")
+    if (name in releasePackagingTaskNames) {
+        dependsOn("checkReleaseStoreListing", "checkReleaseSigning")
     }
 }
 
-// 权限说明单测读 debug 打进包里的 manifest。不依赖名字里带 Release 的任务，
-// 否则会带上 checkReleaseStoreListing，而该项在未填写上架信息时会失败。
+// 权限说明单测只读 debug 打进包里的 manifest，不依赖 release 打包任务。
 tasks.withType<org.gradle.api.tasks.testing.Test>().configureEach {
     if (name != "testDebugUnitTest") return@configureEach
     dependsOn("processDebugManifestForPackage")

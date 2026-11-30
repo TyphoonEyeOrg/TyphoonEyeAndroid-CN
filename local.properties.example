@@ -33,6 +33,11 @@
 # PRIVACY_POLICY_DATE=2026年11月28日
 
 # ---------- Release 签名 ----------
+# 以下各项写在本文件或 CI secrets 中，不要提交本文件，也不要提交密钥库。
+# 未设置 RELEASE_STORE_FILE 时，使用项目根目录的 release.keystore。
+# 密钥库不存在，或 RELEASE_STORE_PASSWORD、RELEASE_KEY_ALIAS、RELEASE_KEY_PASSWORD
+# 任一为空时，assembleRelease / bundleRelease 等 release 打包任务会失败，
+# 不会改用 debug 签名。配置阶段和 debug 构建不检查。
 # RELEASE_STORE_FILE=release.keystore
 # RELEASE_STORE_PASSWORD=
 # RELEASE_KEY_ALIAS=
