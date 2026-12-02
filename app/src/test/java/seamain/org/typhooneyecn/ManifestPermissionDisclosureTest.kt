@@ -18,8 +18,8 @@ class ManifestPermissionDisclosureTest {
     @Test
     fun `packaged manifests list the same permissions and each one is explained`() {
         val debug = permissions(manifest("debug"))
-        // release 清单若已生成则必须与 debug 一致。单测不依赖 processRelease*，
-        // 那些任务会带上 checkReleaseStoreListing，未填写上架信息时会失败。
+        // release 清单若已生成则必须与 debug 一致。单测不依赖 release 打包任务，
+        // 因此不会跑上架信息或签名检查。
         manifestOrNull("release")?.let { release ->
             assertEquals(debug, permissions(release))
         }
